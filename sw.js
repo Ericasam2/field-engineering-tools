@@ -1,0 +1,4 @@
+const CACHE='field-engineering-tools-v1-2', ROOT=self.registration.scope, ASSETS=['./','./index.html','./rebound.html','./style.css','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png'].map(p=>new URL(p,ROOT).href);
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('field-engineering-tools-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(ROOT))return;const u=new URL(r.url);u.search='';u.hash='';if(!ASSETS.includes(u.href))return;e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(u.href);return hit||fetch(r)}))});
